@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>八十华诞 · 乘风纳福 | 节目与音频管理器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#070d19',
+            darkriver: '#0f1b2f',
+            goldLight: '#fce0ad',
+            goldDark: '#dfac6c',
+            goldMetallic: '#D4AF37',
+            indigoAccent: '#818cf8',
+            purpleAccent: '#a78bfa'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #070d19 0%, #0f1b2f 50%, #0a1120 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK SC", sans-serif;
+      overflow-x: hidden;
+    }
+    
+    /* 浦江仿生水波纹 */
+    .river-waves {
+      position: absolute;
+      top: 180px;
+      left: 0;
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.15;
+    }
+
+    .wave {
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(212,175,55,0.08) 0%, rgba(0,0,0,0) 70%);
+      border-radius: 43%;
+      animation: wave-animation 24s infinite linear;
+    }
+
+    .wave-1 {
+      top: -150%;
+      left: -50%;
+    }
+
+    .wave-2 {
+      top: -145%;
+      left: -45%;
+      animation-duration: 30s;
+      opacity: 0.5;
+    }
+
+    @keyframes wave-animation {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 炫丽金属金渐变文本 */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fce0ad 0%, #dfac6c 30%, #c68b45 70%, #f6e2b9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 10px rgba(223, 172, 108, 0.25);
+    }
+
+    /* 磨砂玻璃拟态容器 */
+    .glass-card {
+      background: rgba(15, 27, 47, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 自定义滑动条样式 */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #dfac6c;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(223, 172, 108, 0.6);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    /* 抽屉式伸缩控制 */
+    .drawer-transition {
+      transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, padding 0.3s ease;
+    }
+
+    /* 隐藏横向滚动条但保留滑动功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-200 min-h-screen pb-20 select-none">
+
+  <!-- 采用物理 HTML <img> 标签定位背景，使用指定的网络绝对路径 -->
+  <div class="absolute top-0 left-0 w-full h-[290px] overflow-hidden z-0">
+    <img src="image.png" 
+         alt="蓝森号夜游实景" 
+         class="w-full h-full object-cover object-[center_38%]"
+         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=80';">
+    <!-- 专属暗金融合光效：顶部微明，向下渐变至深海蓝 -->
+    <div class="absolute inset-0 bg-gradient-to-b from-[#070d19]/45 via-[#070d19]/92 to-[#070d19]"></div>
+  </div>
+
+  <!-- 背景波纹效果 -->
+  <div class="river-waves">
+    <div class="wave wave-1"></div>
+    <div class="wave wave-2"></div>
+  </div>
+
+  <div class="max-w-md mx-auto px-4 pt-4 relative z-10">
+    
+    <!-- 1. 头部 Banner -->
+    <header class="text-center mb-5 pt-2">
+      <div class="inline-block px-2.5 py-0.5 mb-1.5 rounded-full bg-yellow-500/15 border border-yellow-500/30 text-[10px] text-yellow-300 font-medium tracking-widest">
+        ✦ 八十华诞 · 乘风纳福 ✦
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight gold-gradient-text">宴会节目与音频管理</h1>
+      <p class="text-xs text-slate-300 mt-1 flex items-center justify-center gap-1 font-light drop-shadow-md">
+        <i data-lucide="anchor" class="w-3.5 h-3.5 text-amber-400"></i> 黄浦江畔 · 蓝森号游船节庆导航
+      </p>
+      
+      <!-- 游船日程与主持元数据 -->
+      <div class="mt-3.5 p-2.5 rounded-xl bg-slate-900/40 border border-white/10 text-[10px] text-slate-300 flex justify-between items-center glass-card">
+        <div class="flex items-center gap-1">
+          <i data-lucide="calendar" class="w-3 h-3 text-amber-400"></i>
+          <span>2026.06.13 17:30</span>
+        </div>
+        <div class="h-3 w-[1px] bg-white/10"></div>
+        <div class="flex items-center gap-1">
+          <i data-lucide="mic" class="w-3 h-3 text-amber-400"></i>
+          <span>主持：<strong>奔奔</strong></span>
+        </div>
+        <div class="h-3 w-[1px] bg-white/10"></div>
+        <!-- 蓝森号实景互动看图按钮 -->
+        <button onclick="openShipModal()" class="flex items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/35 px-2 py-1 rounded border border-emerald-400/30 text-emerald-300 active:scale-95 transition-all">
+          <i data-lucide="ship" class="w-3.5 h-3.5 animate-pulse"></i>
+          <span class="font-semibold">实景游船</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="glass-card rounded-xl p-3 border border-white/5 mb-4 flex justify-around items-center">
+      <div class="text-center flex-1">
+        <span class="block text-lg font-bold text-amber-300 font-mono" id="totalCount">10</span>
+        <span class="text-[9px] text-slate-400 uppercase tracking-wider">全部节目</span>
+      </div>
+      <div class="h-6 w-[1px] bg-white/10"></div>
+      <div class="text-center flex-1">
+        <span class="block text-lg font-bold text-emerald-400 font-mono" id="readyCount">0</span>
+        <span class="text-[9px] text-slate-400 uppercase tracking-wider">已就绪</span>
+      </div>
+      <div class="h-6 w-[1px] bg-white/10"></div>
+      <div class="text-center flex-1">
+        <span class="block text-lg font-bold text-indigo-300 font-mono" id="selfCount">0</span>
+        <span class="text-[9px] text-slate-400 uppercase tracking-wider">自备类</span>
+      </div>
+      <div class="h-6 w-[1px] bg-white/10"></div>
+      <div class="text-center flex-1">
+        <span class="block text-lg font-bold text-rose-400 font-mono" id="missingCount">0</span>
+        <span class="text-[9px] text-slate-400 uppercase tracking-wider">缺素材</span>
+      </div>
+    </section>
+
+    <div class="flex justify-between items-center mb-4">
+      <div class="flex space-x-1 p-0.5 bg-black/40 rounded-lg border border-white/5 flex-1 max-w-full overflow-x-auto no-scrollbar scroll-smooth">
+        <button onclick="filterPrograms('all')" id="tab-all" class="flex-shrink-0 min-w-[50px] px-3 py-1.5 text-[10px] font-medium rounded-md text-center bg-white/10 text-white transition-all">
+          全部
+        </button>
+        <button onclick="filterPrograms('ready')" id="tab-ready" class="flex-shrink-0 min-w-[50px] px-3 py-1.5 text-[10px] font-medium rounded-md text-center text-slate-400 hover:text-white transition-all">
+          已就绪
+        </button>
+        <button onclick="filterPrograms('self')" id="tab-self" class="flex-shrink-0 min-w-[50px] px-3 py-1.5 text-[10px] font-medium rounded-md text-center text-slate-400 hover:text-white transition-all">
+          自备
+        </button>
+        <button onclick="filterPrograms('missing')" id="tab-missing" class="flex-shrink-0 min-w-[50px] px-3 py-1.5 text-[10px] font-medium rounded-md text-center text-slate-400 hover:text-white transition-all">
+          缺素材
+        </button>
+      </div>
+
+      <!-- 精致的一键同步刷新按钮 -->
+      <button onclick="refreshDataManual()" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-amber-300 border border-white/10 flex items-center justify-center ml-1.5 active:scale-90 transition-all" title="全网同步刷新">
+        <i data-lucide="rotate-cw" id="refresh-icon" class="w-3.5 h-3.5"></i>
+      </button>
+
+      <div class="text-[9px] text-amber-400/80 bg-amber-400/5 px-2 py-1 rounded border border-amber-400/10 ml-1.5 flex items-center gap-1 flex-shrink-0">
+        <i data-lucide="smartphone" class="w-3 h-3"></i>
+        <span>自适应版</span>
+      </div>
+    </div>
+
+    <main id="programContainer" class="space-y-2.5">
+      <!-- 动态插入行 -->
+    </main>
+
+  </div>
+
+  <!-- 实景大图 Modal -->
+  <div id="shipModal" class="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="glass-card rounded-2xl overflow-hidden max-w-sm w-full border border-white/20 shadow-2xl transform scale-95 transition-all duration-300" id="shipModalBody">
+      <div class="relative h-56 bg-slate-900">
+        <img src="image.png" 
+             alt="蓝森号游轮实景" 
+             class="w-full h-full object-cover"
+             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&w=800&q=80';">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
+        <button onclick="closeShipModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 border border-white/10 flex items-center justify-center text-white hover:bg-black/80 active:scale-90 transition-all">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-2">
+        <div class="flex items-center gap-1.5 text-xs text-yellow-300 font-bold tracking-wider">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span>黄浦江畔精品游船 · 蓝森号</span>
+        </div>
+        <h4 class="text-base font-bold text-white">璀璨东方夜 · 浦江水上大厅</h4>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          全船拥有多层尊贵甲板，全景通透法式玻璃落地窗，声光电设备齐全。我们将在此与兄弟姐妹及晚辈嘉宾共度父亲的八十寿诞，御风纳福，共飨温情。
+        </p>
+        <div class="pt-2 border-t border-white/10 flex justify-between text-[10px] text-slate-400 font-mono">
+          <span>长宽：60米 × 13米</span>
+          <span>载客量：可容纳 500 人</span>
+        </div>
+        <button onclick="closeShipModal()" class="w-full mt-3 h-10 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold rounded-xl text-xs active:scale-[0.98] transition-all">
+          返回节目管理器
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 节目文字实时编辑 Modal -->
+  <div id="editModal" class="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="glass-card rounded-2xl overflow-hidden max-w-sm w-full border border-white/20 shadow-2xl transform scale-95 transition-all duration-300" id="editModalBody">
+      <div class="p-5 space-y-4">
+        <div class="flex justify-between items-center pb-2 border-b border-white/10">
+          <h4 class="text-xs font-bold text-yellow-300 tracking-wider flex items-center gap-1.5">
+            <i data-lucide="edit-3" class="w-4 h-4 text-amber-400"></i>
+            <span>修改节目信息</span>
+          </h4>
+          <button onclick="closeEditModal()" class="text-slate-400 hover:text-white transition-colors">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        
+        <div class="space-y-3.5">
+          <div class="space-y-1">
+            <label class="text-[10px] text-slate-400 font-medium">节目序号</label>
+            <input type="text" id="editProgId" disabled class="w-full h-9 bg-white/5 border border-white/10 rounded-lg px-3 text-xs text-slate-500 font-mono">
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] text-slate-400 font-medium">节目名称</label>
+            <input type="text" id="editTitle" class="w-full h-10 bg-black/30 border border-white/10 rounded-xl px-3 text-xs text-white focus:border-amber-400/50 focus:ring-1 focus:ring-amber-400/30 outline-none transition-all">
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] text-slate-400 font-medium">演出者</label>
+            <input type="text" id="editPerformer" class="w-full h-10 bg-black/30 border border-white/10 rounded-xl px-3 text-xs text-white focus:border-amber-400/50 focus:ring-1 focus:ring-amber-400/30 outline-none transition-all">
+          </div>
+        </div>
+        
+        <div class="pt-2 flex gap-3">
+          <button onclick="closeEditModal()" class="flex-1 h-10 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold rounded-xl text-xs active:scale-95 transition-all">
+            取消
+          </button>
+          <button onclick="submitEdit()" class="flex-1 h-10 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold rounded-xl text-xs active:scale-95 transition-all">
+            保存并同步
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 吐司通知提示 (Toast) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 px-4 py-2 rounded-full bg-slate-950/90 border border-amber-500/30 text-xs text-amber-200 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 shadow-2xl z-50">
+    <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+    <span id="toastMsg">操作反馈</span>
+  </div>
+
+  <!-- 隐藏的本地文件上传组件 -->
+  <input type="file" id="globalFileInput" accept="audio/*" class="hidden" onchange="handleFileChange(event)">
+
+  <script>
+    let lastRefreshTime = Date.now(); // 记录上一次成功刷新的绝对时间戳
+    let programs = [];
+    let currentUploadId = null;
+    let currentFilter = 'all';
+    let activeDrawerId = null;
+
+    // 音频播放器实例映射表
+    const activeAudios = {}; 
+
+    window.onload = function() {
+      fetchAudioAndRender();
+      
+      // A. 亮屏/切回前台 ➔ 超过 15 分钟强保底自动刷新（极其保险）
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const timeDiff = Date.now() - lastRefreshTime;
+          // 15分钟 = 15 * 60 * 1000 = 900000毫秒
+          if (timeDiff > 15 * 60 * 1000) {
+            safeRefreshData(false);
+          }
+        }
+      });
+
+      // B. 10 秒静默轮询机制：在无音乐播放且过了 CD 后，在后台平滑同步
+      setInterval(() => {
+        safeRefreshData(false);
+      }, 10000);
+    };
+
+    // 统一的带“5秒CD限流”的安全刷新函数 (简单、有效)
+    async function safeRefreshData(isManual = false) {
+      const now = Date.now();
+      
+      // 1. 5 秒冷却时间（CD）拦截：防止连击、高频亮屏导致网络拥堵或画面闪烁
+      if (now - lastRefreshTime < 5000) {
+        if (isManual) {
+          showToast("💡 状态已是最新，无需频繁刷新");
+        }
+        return;
+      }
+
+      // 2. 如果当前有音频正在播放，自动跳过自动静默刷新，100%优先确保伴奏完美流畅
+      const isPlayingAny = Object.values(activeAudios).some(a => a.isPlaying);
+      if (isPlayingAny && !isManual) {
+        return;
+      }
+
+      try {
+        await fetchAudioAndRender();
+        lastRefreshTime = Date.now(); // 成功后重置 CD 时间戳
+      } catch (e) {
+        console.error("静默刷新失败:", e);
+      }
+    }
+
+    // 手动点击刷新按钮触发（带炫酷 360 度顺时针旋转效果）
+    async function refreshDataManual() {
+      const icon = document.getElementById('refresh-icon');
+      if (icon) {
+        icon.classList.add('animate-spin'); // 载入旋转动画
+      }
+      
+      await safeRefreshData(true);
+      
+      setTimeout(() => {
+        if (icon) {
+          icon.classList.remove('animate-spin'); // 动画恢复
+        }
+        showToast("🎉 全网节目与音频已同步至最新！");
+      }, 600); // 预留旋转质感物理时间
+    }
+
+    // 异步加载音频并动态渲染页面 (从服务器 JSON 数据中心拉取)
+    async function fetchAudioAndRender() {
+      try {
+        const response = await fetch('/baba/api/get-programs');
+        programs = await response.json();
+        
+        // 修正路径属性
+        programs.forEach(prog => {
+            if (prog.audioState === 'ready' && prog.fileName) {
+                prog.audioUrl = `/baba/audio/${prog.fileName}`;
+            } else {
+                prog.audioUrl = '';
+            }
+            // 设定临时默认时长，等加载完音频后自动更新
+            prog.duration = prog.duration || "00:00";
+        });
+
+        renderPrograms();
+      } catch (error) {
+        console.error("加载全局同步数据出错:", error);
+        showToast("⚠️ 网络异常，未能成功连接到状态服务器");
+      }
+    }
+
+    function updateDashboard() {
+      const total = programs.length;
+      const ready = programs.filter(p => p.audioState === 'ready').length;
+      const selfCount = programs.filter(p => p.audioState === 'self').length;
+      const missing = total - ready - selfCount;
+
+      document.getElementById('totalCount').innerText = total;
+      document.getElementById('readyCount').innerText = ready;
+      document.getElementById('selfCount').innerText = selfCount;
+      document.getElementById('missingCount').innerText = missing;
+    }
+
+    function filterPrograms(type) {
+      currentFilter = type;
+      ['all', 'ready', 'self', 'missing'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === type) {
+          btn.classList.add('bg-white/10', 'text-white');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('bg-white/10', 'text-white');
+          btn.classList.add('text-slate-400');
+        }
+      });
+      renderPrograms();
+    }
+
+    // 统一提示处理器
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      if (toastMsg) toastMsg.innerText = message;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, -10px)';
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 0)';
+      }, 2500);
+    }
+
+    // 将节目设为“自备”并进行全网同步
+    async function changeToSelf(id) {
+      // 如果原本在播放，则暂停
+      pauseAudioTrack(id);
+      
+      try {
+        const response = await fetch('/baba/api/self', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ program_id: id, action: 'set' })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            fetchAudioAndRender();
+            const prog = programs.find(p => p.id === id);
+            showToast(`💡 《${prog.title}》已成功设为表演者自备！`);
+        } else {
+            showToast("❌ 自备状态同步失败，请重试！");
+        }
+      } catch (e) {
+        showToast("❌ 网络连接失败，无法同步！");
+      }
+    }
+
+    // 将自备改回需筹备音频并进行全网同步
+    async function changeToMissing(id) {
+      try {
+        const response = await fetch('/baba/api/self', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ program_id: id, action: 'clear' })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            fetchAudioAndRender();
+            const prog = programs.find(p => p.id === id);
+            showToast(`⚠️ 《${prog.title}》已成功改回需备状态！`);
+        } else {
+            showToast("❌ 需备状态同步失败，请重试！");
+        }
+      } catch (e) {
+        showToast("❌ 网络连接失败，无法同步！");
+      }
+    }
+
+    function openShipModal() {
+      const modal = document.getElementById('shipModal');
+      const modalBody = document.getElementById('shipModalBody');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modalBody.classList.remove('scale-95');
+      modalBody.classList.add('scale-100');
+    }
+
+    function closeShipModal() {
+      const modal = document.getElementById('shipModal');
+      const modalBody = document.getElementById('shipModalBody');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modalBody.classList.remove('scale-100');
+      modalBody.classList.add('scale-95');
+    }
+
+    // 打开节目文字编辑弹窗 (全家族协同核心)
+    function openEditModal(id) {
+      const prog = programs.find(p => p.id === id);
+      if (!prog) return;
+
+      document.getElementById('editProgId').value = prog.id;
+      document.getElementById('editTitle').value = prog.title;
+      document.getElementById('editPerformer').value = prog.performer;
+
+      const modal = document.getElementById('editModal');
+      const modalBody = document.getElementById('editModalBody');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modalBody.classList.remove('scale-95');
+      modalBody.classList.add('scale-100');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      const modalBody = document.getElementById('editModalBody');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modalBody.classList.remove('scale-100');
+      modalBody.classList.add('scale-95');
+    }
+
+    // 提交节目单文本修改并全网广播同步
+    async function submitEdit() {
+      const id = parseInt(document.getElementById('editProgId').value, 10);
+      const title = document.getElementById('editTitle').value.trim();
+      const performer = document.getElementById('editPerformer').value.trim();
+
+      if (!title || !performer) {
+        showToast("⚠️ 节目名称和表演者不能为空！");
+        return;
+      }
+
+      try {
+        const response = await fetch('/baba/api/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, title, performer })
+        });
+        const result = await response.json();
+
+        if (result.success) {
+            closeEditModal();
+            fetchAudioAndRender();
+            showToast("🎉 节目修改成功，全网所有手机已同步！");
+        } else {
+            showToast("❌ 修改提交失败，请重试！");
+        }
+      } catch (e) {
+         showToast("❌ 无法连接到网络，修改失败！");
+      }
+    }
+
+    function renderPrograms() {
+      const container = document.getElementById('programContainer');
+      container.innerHTML = '';
+
+      const filtered = programs.filter(p => {
+        if (currentFilter === 'ready') return p.audioState === 'ready';
+        if (currentFilter === 'missing') return p.audioState === 'missing';
+        if (currentFilter === 'self') return p.audioState === 'self';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-xl p-8 text-center border border-white/5">
+            <i data-lucide="folder-open" class="w-8 h-8 text-slate-500 mx-auto mb-2"></i>
+            <p class="text-xs text-slate-400">该分类下暂无节目列表</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const tableWrapper = document.createElement('div');
+      tableWrapper.className = 'glass-card rounded-xl overflow-hidden border border-white/10 divide-y divide-white/5';
+
+      let tableContent = `
+        <div class="grid grid-cols-12 gap-1 bg-white/5 py-2 px-3 text-[10px] text-amber-300/90 font-semibold tracking-wider text-left">
+          <div class="col-span-2 text-center">序号</div>
+          <div class="col-span-6">节目与表演者</div>
+          <div class="col-span-4 text-right pr-2">状态与音频管理</div>
+        </div>
+      `;
+
+      filtered.forEach((prog) => {
+        const isMissing = prog.audioState === 'missing';
+        const isSelf = prog.audioState === 'self';
+        const isReady = prog.audioState === 'ready';
+        const isDrawerOpen = activeDrawerId === prog.id;
+
+        let rowBorderColor = '';
+        if (isMissing) {
+          rowBorderColor = 'border-l-2 border-l-rose-500/40';
+        } else if (isSelf) {
+          rowBorderColor = 'border-l-2 border-l-indigo-500/50';
+        } else if (isReady) {
+          rowBorderColor = 'border-l-2 border-l-emerald-500/50';
+        }
+
+        let statusBadge = '';
+        if (isMissing) {
+          statusBadge = `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-[9px] text-rose-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>缺素材
+            </span>
+          `;
+        } else if (isSelf) {
+          statusBadge = `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[9px] text-indigo-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>自备
+            </span>
+          `;
+        } else if (isReady) {
+          statusBadge = `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[9px] text-emerald-300">
+               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>已就绪
+             </span>
+          `;
+        }
+
+        let actionWidget = '';
+        if (isMissing) {
+          actionWidget = `
+            <div class="flex items-center justify-end gap-1.5 h-full">
+              <button onclick="changeToSelf(${prog.id})" class="h-7 px-1.5 bg-white/5 hover:bg-white/10 active:scale-95 text-[9px] text-slate-400 border border-white/10 rounded-lg transition-all">
+                自备
+              </button>
+              
+              <div id="progress-container-${prog.id}" class="hidden flex-grow max-w-[60px] text-left">
+                <div class="w-full bg-white/5 h-1 rounded-full overflow-hidden">
+                  <div id="bar-${prog.id}" class="h-full bg-amber-400 w-0 transition-all duration-150"></div>
+                </div>
+              </div>
+              
+              <button id="action-container-${prog.id}" onclick="triggerUpload(${prog.id})" class="h-7 px-2 bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 text-rose-300 border border-rose-500/30 rounded-lg flex items-center justify-center gap-0.5 text-[10px] font-semibold transition-all">
+                <i data-lucide="upload-cloud" class="w-3 h-3"></i>上传
+              </button>
+            </div>
+          `;
+        } else if (isSelf) {
+          actionWidget = `
+            <div class="flex items-center justify-end gap-1.5 h-full">
+              ${statusBadge}
+              <button onclick="changeToMissing(${prog.id})" class="h-7 px-1.5 bg-indigo-500/10 hover:bg-indigo-500/20 active:scale-95 text-indigo-300 border border-indigo-500/20 rounded-lg flex items-center justify-center gap-0.5 text-[9px] font-semibold transition-all">
+                需备
+              </button>
+            </div>
+          `;
+        } else {
+          actionWidget = `
+            <div class="flex items-center justify-end gap-2">
+              ${statusBadge}
+              <button onclick="toggleAudio(${prog.id})" class="w-7 h-7 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 flex items-center justify-center flex-shrink-0 active:scale-95 transition-all">
+                <i data-lucide="play" id="play-icon-${prog.id}" class="w-3.5 h-3.5 fill-current"></i>
+              </button>
+            </div>
+          `;
+        }
+
+        tableContent += `
+          <div class="group transition-colors ${rowBorderColor}">
+            <div class="grid grid-cols-12 gap-1 py-2.5 px-3 items-center min-h-[50px]">
+              <div class="col-span-2 text-center">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400/5 border border-amber-400/20 text-amber-300/80 font-mono font-bold text-[10px]">
+                  ${String(prog.id).padStart(2, '0')}
+                </span>
+              </div>
+              
+              <div class="col-span-6 min-w-0 pr-1 flex items-center justify-between">
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-white text-xs truncate tracking-wide text-left">${prog.title}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5 truncate flex items-center gap-1">
+                    <i data-lucide="user" class="w-2.5 h-2.5 opacity-60"></i>${prog.performer}
+                  </div>
+                </div>
+                <!-- 跨端协同的铅笔编辑按钮 -->
+                <button onclick="openEditModal(${prog.id})" class="ml-2 p-1 text-slate-500 hover:text-amber-300 transition-colors active:scale-90 shrink-0">
+                  <i data-lucide="edit-2" class="w-3.5 h-3.5 opacity-60 hover:opacity-100"></i>
+                </button>
+              </div>
+              
+              <div class="col-span-4 text-right">
+                ${actionWidget}
+              </div>
+            </div>
+
+            <!-- 折叠播放抽屉 -->
+            ${isReady ? `
+              <div id="drawer-${prog.id}" class="drawer-transition overflow-hidden bg-black/45 border-t border-white/5 ${isDrawerOpen ? 'max-h-24 py-2 px-3.5' : 'max-h-0'}" style="opacity: ${isDrawerOpen ? '1' : '0'}">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-[9px] text-slate-400 truncate max-w-[120px] font-mono">${prog.fileName || '默认音频'}</span>
+                    <div class="flex-1">
+                      <input type="range" id="seek-${prog.id}" min="0" max="100" value="0" oninput="seekAudio(event, ${prog.id})" class="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div class="flex items-center gap-1 text-[8px] text-slate-500 font-mono flex-shrink-0">
+                      <span id="current-time-${prog.id}">00:00</span>/<span id="total-time-${prog.id}">${prog.duration}</span>
+                    </div>
+                  </div>
+                  
+                  <div class="flex justify-between items-center pt-1 border-t border-white/5">
+                    <a href="${prog.audioUrl}" download="${prog.fileName}" class="text-[9px] text-slate-400 hover:text-amber-300 flex items-center gap-1 py-0.5 px-2 bg-white/5 rounded hover:bg-white/10 transition-all">
+                      <i data-lucide="download" class="w-2.5 h-2.5"></i>下载素材
+                    </a>
+                    
+                    <div id="progress-container-${prog.id}" class="hidden flex-grow max-w-[60px] text-left mx-2">
+                      <div class="w-full bg-white/5 h-1 rounded-full overflow-hidden">
+                        <div id="bar-${prog.id}" class="h-full bg-amber-400 w-0 transition-all duration-150"></div>
+                      </div>
+                    </div>
+                    
+                    <button id="action-container-${prog.id}" onclick="triggerUpload(${prog.id})" class="text-[9px] text-slate-400 hover:text-amber-300 flex items-center gap-1 py-0.5 px-2 bg-white/5 rounded hover:bg-white/10 transition-all">
+                      <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i>重新上传
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      tableWrapper.innerHTML = tableContent;
+      container.appendChild(tableWrapper);
+
+      lucide.createIcons();
+      updateDashboard();
+      syncPlayingIcons();
+    }
+
+    function triggerUpload(id) {
+      currentUploadId = id;
+      document.getElementById('globalFileInput').click();
+    }
+
+    // 真实的文件上传处理与异步 AJAX 进度同步
+    function handleFileChange(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const programId = currentUploadId;
+      
+      const actionContainer = document.getElementById(`action-container-${programId}`);
+      const progressContainer = document.getElementById(`progress-container-${programId}`);
+      const bar = document.getElementById(`bar-${programId}`);
+      
+      if (actionContainer && progressContainer) {
+        actionContainer.classList.add('hidden');
+        progressContainer.classList.remove('hidden');
+      }
+
+      const formData = new FormData();
+      formData.append('program_id', programId);
+      formData.append('file', file);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/baba/api/upload', true);
+
+      xhr.upload.onprogress = function(e) {
+        if (e.lengthComputable) {
+          const percent = Math.round((e.loaded / e.total) * 100);
+          if (bar) {
+            bar.style.width = `${percent}%`;
+          }
+        }
+      };
+
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          if (bar) bar.style.width = '100%';
+          showToast(`🎉 音频文件上传成功，已全网实时同步！`);
+          
+          if (activeAudios[programId]) {
+            pauseAudioTrack(programId);
+            delete activeAudios[programId];
+          }
+
+          setTimeout(() => {
+            activeDrawerId = programId;
+            fetchAudioAndRender();
+          }, 600);
+        } else {
+          showToast('❌ 上传失败，请检查网络或格式后重试！');
+          if (actionContainer && progressContainer) {
+            actionContainer.classList.remove('hidden');
+            progressContainer.classList.add('hidden');
+          }
+        }
+      };
+
+      xhr.onerror = function() {
+        showToast('❌ 网络连接错误，上传失败！');
+        if (actionContainer && progressContainer) {
+          actionContainer.classList.remove('hidden');
+          progressContainer.classList.add('hidden');
+        }
+      };
+
+      xhr.send(formData);
+      event.target.value = ''; // 清空选择
+    }
+
+    function toggleAudio(id) {
+      const prog = programs.find(p => p.id === id);
+      if (!prog) return;
+
+      if (activeDrawerId !== id) {
+        activeDrawerId = id;
+        renderPrograms(); 
+        
+        Object.keys(activeAudios).forEach(activeId => {
+          if (parseInt(activeId) !== id) {
+            pauseAudioTrack(parseInt(activeId));
+          }
+        });
+      }
+
+      if (!activeAudios[id]) {
+        const realAudio = new Audio(prog.audioUrl);
+        
+        realAudio.addEventListener('loadedmetadata', () => {
+          prog.duration = formatTime(realAudio.duration);
+          const totalLabel = document.getElementById(`total-time-${id}`);
+          if (totalLabel) {
+            totalLabel.innerText = prog.duration;
+          }
+        });
+
+        realAudio.addEventListener('ended', () => {
+          pauseAudioTrack(id);
+          realAudio.currentTime = 0;
+          const seekSlider = document.getElementById(`seek-${id}`);
+          const currentTimeLabel = document.getElementById(`current-time-${id}`);
+          if (seekSlider) seekSlider.value = 0;
+          if (currentTimeLabel) currentTimeLabel.innerText = "00:00";
+        });
+
+        activeAudios[id] = {
+          audio: realAudio,
+          isPlaying: false,
+          intervalId: null
+        };
+      }
+
+      const active = activeAudios[id];
+      const playIcon = document.getElementById(`play-icon-${id}`);
+
+      if (active.isPlaying) {
+        pauseAudioTrack(id);
+      } else {
+        active.isPlaying = true;
+        active.audio.play().catch(e => {
+            console.error("音频播放失败:", e);
+            showToast("⚠️ 播放出错，可能正在缓冲中，请稍候");
+        });
+
+        if (playIcon) {
+          playIcon.setAttribute('data-lucide', 'pause');
+          lucide.createIcons();
+        }
+
+        active.intervalId = setInterval(() => {
+          updateProgressUI(id);
+        }, 200);
+      }
+    }
+
+    function syncPlayingIcons() {
+      Object.keys(activeAudios).forEach(id => {
+        const active = activeAudios[id];
+        const playIcon = document.getElementById(`play-icon-${id}`);
+        if (active.isPlaying && playIcon) {
+          playIcon.setAttribute('data-lucide', 'pause');
+          lucide.createIcons();
+        }
+      });
+    }
+
+    function pauseAudioTrack(id) {
+      const active = activeAudios[id];
+      if (!active) return;
+
+      active.isPlaying = false;
+      active.audio.pause();
+
+      if (active.intervalId) {
+        clearInterval(active.intervalId);
+      }
+
+      const playIcon = document.getElementById(`play-icon-${id}`);
+      if (playIcon) {
+        playIcon.setAttribute('data-lucide', 'play');
+        lucide.createIcons();
+      }
+    }
+
+    function formatTime(seconds) {
+      if (isNaN(seconds) || seconds === Infinity) return "00:00";
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    updateProgressUI = function(id) {
+      const active = activeAudios[id];
+      if (!active) return;
+
+      const seekSlider = document.getElementById(`seek-${id}`);
+      const currentTimeLabel = document.getElementById(`current-time-${id}`);
+
+      const currentSec = active.audio.currentTime;
+      const totalSec = active.audio.duration || 1;
+
+      if (currentTimeLabel) {
+        currentTimeLabel.innerText = formatTime(currentSec);
+      }
+      if (seekSlider) {
+        seekSlider.value = (currentSec / totalSec) * 100;
+      }
+    }
+
+    function seekAudio(event, id) {
+      const sliderVal = event.target.value;
+      const active = activeAudios[id];
+      if (!active) return;
+
+      const totalSec = active.audio.duration || 1;
+      active.audio.currentTime = (sliderVal / 100) * totalSec;
+
+      const currentTimeLabel = document.getElementById('current-time-' + id);
+      if (currentTimeLabel) {
+        currentTimeLabel.innerText = formatTime((sliderVal / 100) * totalSec);
+      }
+    }
+  </script>
+</body>
+</html>

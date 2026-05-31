@@ -1,0 +1,16 @@
+[Unit]
+Description=Baba Birthday Banquet Program Audio Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/baba_service
+ExecStart=/usr/bin/python3 /root/baba_service/上传服务.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
